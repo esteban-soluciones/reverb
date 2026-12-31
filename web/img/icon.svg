@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Reverb">
+  <defs>
+    <linearGradient id="rv-icon-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a86ff"/><stop offset=".5" stop-color="#2b6de6"/><stop offset="1" stop-color="#1a4fc0"/></linearGradient>
+    <radialGradient id="rv-icon-light" cx=".5" cy="0" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="rv-icon-fade" gradientUnits="userSpaceOnUse" cx="37.5" cy="48" r="45"><stop offset="0.233" stop-color="#b9d3ff"/><stop offset="0.567" stop-color="#dbe8ff"/><stop offset="0.867" stop-color="#ffffff"/></radialGradient>
+    <filter id="rv-icon-shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="2.6"/></filter>
+  </defs>
+  <rect width="512" height="512" fill="url(#rv-icon-bg)"/>
+  <rect width="512" height="512" fill="url(#rv-icon-light)"/>
+  <g transform="translate(75.8 76) scale(3.75)" fill="none" stroke-linecap="round" stroke-width="9">
+    <path d="M23.648 9.942A40.5 40.5 0 1 1 23.648 86.058A7.5 7.5 0 0 1 28.778 71.962A25.5 25.5 0 1 0 28.778 24.038A7.5 7.5 0 0 0 33.909 38.133A10.5 10.5 0 1 1 33.909 57.867" stroke="#0b3fae" stroke-opacity=".55" transform="translate(0 3.4)" filter="url(#rv-icon-shadow)"/>
+    <path d="M23.648 9.942A40.5 40.5 0 1 1 23.648 86.058A7.5 7.5 0 0 1 28.778 71.962A25.5 25.5 0 1 0 28.778 24.038A7.5 7.5 0 0 0 33.909 38.133A10.5 10.5 0 1 1 33.909 57.867" stroke="url(#rv-icon-fade)"/>
+  </g>
+</svg>

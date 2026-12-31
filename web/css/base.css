@@ -1,0 +1,767 @@
+/* What every window of Reverb shares: tokens, text, surfaces, controls and the layers on top.
+   Light always comes from above, and each of the three materials means one thing:
+     key   lit and raised     you can press it
+     tint  flat blue wash     you are here, or this is a label
+     well  sunk, near black   the words of a script */
+
+/* Both under the SIL Open Font License: see the texts beside the files. */
+@font-face {
+  font-family: Manrope;
+  src: url("../fonts/manrope-latin-variable.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: Oswald;
+  src: url("../fonts/oswald-latin-variable.woff2") format("woff2");
+  font-weight: 200 700;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* backgrounds and text */
+  --ink: #0a101c;
+  --strong: #f1f6ff;
+  --body: #c8d5ec;
+  --dim: #97a8c7;
+
+  /* accent */
+  --blue: #3a86ff;
+  --blue-hi: #8fb8ff;
+  --blue-key: #2b6de6;
+  --blue-low: #1f5bd4;
+
+  /* something to know about: always with an icon and words */
+  --amber: #f5bd55;
+  /* only for deleting and recording */
+  --red: #ff9a92;
+  --red-dot: #ff5a52;
+
+  /* light: the edge that catches it, and the shade below */
+  --lip: rgba(196, 216, 255, .13);
+  --lip-soft: rgba(196, 216, 255, .07);
+  --hair: rgba(160, 188, 240, .1);
+  /* the groove between two rows, with --lip-soft just below it */
+  --cut: rgba(2, 5, 12, .55);
+
+  /* elevation, from the lowest up: well, panel, raised, float; and a key, up and down */
+  --e-well: inset 0 2px 5px rgba(1, 4, 10, .6), inset 0 0 0 1px rgba(1, 4, 10, .35), 0 1px 0 var(--lip-soft);
+  --e-panel: inset 0 1px 0 var(--lip), inset 0 0 0 1px rgba(160, 188, 240, .045), 0 1px 2px rgba(1, 4, 10, .5), 0 14px 30px -16px rgba(1, 4, 10, .85);
+  --e-raised: inset 0 1px 0 rgba(196, 216, 255, .2), inset 0 0 0 1px rgba(160, 188, 240, .06), 0 2px 3px rgba(1, 4, 10, .45), 0 26px 50px -22px rgba(1, 4, 10, .95);
+  --e-float: inset 0 1px 0 rgba(196, 216, 255, .2), 0 0 0 1px rgba(1, 4, 10, .5), 0 8px 16px -4px rgba(1, 4, 10, .55), 0 40px 80px -20px rgba(1, 4, 10, .95);
+  --e-key: inset 0 1px 0 rgba(196, 216, 255, .17), inset 0 -1px 0 rgba(1, 4, 10, .25), 0 1px 1px rgba(1, 4, 10, .6), 0 3px 6px -2px rgba(1, 4, 10, .6);
+  --e-key-down: inset 0 2px 4px rgba(1, 4, 10, .5), inset 0 0 0 1px rgba(1, 4, 10, .25);
+
+  /* fills */
+  --f-well: #080d18;
+  --f-panel: linear-gradient(180deg, #22304f, #1a2742);
+  --f-raised: linear-gradient(180deg, #283a68, #1d2b4b 62%, #1b2846);
+  --f-key: linear-gradient(180deg, #2b3c62, #213052);
+  --f-blue: linear-gradient(180deg, var(--blue-key), var(--blue-low));
+  --f-tint: rgba(58, 134, 255, .17);
+
+  /* shape */
+  --r-s: 8px;
+  --r-m: 12px;
+  --r-l: 18px;
+
+  /* type: the whole scale is 13, 15, 17, 19, 21 and 28 to 36 */
+  --title: Oswald, "Arial Narrow", sans-serif;
+  --text: Manrope, "Helvetica Neue", Arial, sans-serif;
+  --t-1: clamp(28px, 1.4vw + 22px, 36px);
+  --t-2: 21px;
+  --t-3: 19px;
+  --t-body: 17px;
+  --t-small: 15px;
+  --t-mini: 13px;
+
+  /* motion */
+  --out: cubic-bezier(.23, 1, .32, 1);
+  --drawer: cubic-bezier(.32, .72, 0, 1);
+
+  /* layers */
+  --z-head: 5;
+  --z-nav: 10;
+  --z-full: 30;
+  --z-sheet: 40;
+  --z-toast: 50;
+
+  /* room taken at the edges: the bar below, and what the device itself covers */
+  --nav-h: 64px;
+  --safe: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  /* what a sheet leaves free at the top for a message, which takes up to three lines on a phone */
+  --message: 100px;
+}
+
+/* ---- text and elements ---- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  height: 100%;
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: #2b3c62 transparent;
+}
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--ink);
+  color: var(--body);
+  font: 500 var(--t-body)/1.5 var(--text);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+h1, h2, h3, p, ul, ol, dl, dd, figure {
+  margin: 0;
+  padding: 0;
+}
+ul, ol {
+  list-style: none;
+}
+h1, h2, h3 {
+  font-family: var(--title);
+  font-weight: 500;
+  color: var(--strong);
+  line-height: 1.18;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+h1 {
+  font-size: var(--t-1);
+}
+h2 {
+  font-size: var(--t-3);
+}
+/* It only gets the focus from the app, so that a screen reader starts there. */
+h1:focus {
+  outline: none;
+}
+p {
+  text-wrap: pretty;
+}
+button, input, textarea, select {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  text-align: inherit;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+img, svg {
+  display: block;
+}
+output {
+  font-variant-numeric: tabular-nums;
+}
+:focus-visible {
+  outline: 2px solid var(--blue-hi);
+  outline-offset: 3px;
+}
+[hidden] {
+  display: none !important;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#live {
+  top: 0; /* after the page it would make it a little taller */
+}
+.dim {
+  color: var(--dim);
+}
+.small {
+  font-size: var(--t-small);
+}
+.ic {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- surfaces ---- */
+.panel {
+  background: var(--f-panel);
+  box-shadow: var(--e-panel);
+  border-radius: var(--r-l);
+}
+
+.raised {
+  background: var(--f-raised);
+  box-shadow: var(--e-raised);
+  border-radius: var(--r-l);
+}
+
+.well {
+  background: var(--f-well);
+  box-shadow: var(--e-well);
+  border-radius: var(--r-m);
+}
+
+/* ---- buttons ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 18px;
+  border-radius: var(--r-m);
+  background: var(--f-key);
+  box-shadow: var(--e-key);
+  color: var(--strong);
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
+  transition: transform 140ms var(--out), box-shadow 140ms var(--out), filter 140ms ease;
+}
+.btn:active {
+  transform: translateY(1px) scale(.985);
+  box-shadow: var(--e-key-down);
+}
+.btn.primary {
+  background: var(--f-blue);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(200, 222, 255, .5), inset 0 -1px 0 rgba(4, 20, 66, .35), 0 1px 2px rgba(1, 4, 10, .6), 0 10px 20px -10px rgba(31, 91, 212, .75);
+}
+.btn.primary:active {
+  box-shadow: inset 0 2px 5px rgba(4, 18, 58, .65);
+}
+.btn.text {
+  background: none;
+  box-shadow: none;
+  color: var(--blue-hi);
+  padding-inline: 12px;
+  min-height: 44px;
+}
+/* in line with the text around it */
+.btn.flush {
+  justify-content: flex-start;
+  justify-self: start;
+  padding-inline: 0;
+  text-align: left;
+}
+.btn.danger {
+  color: var(--red);
+}
+.btn.big {
+  min-height: 56px;
+}
+.btn.wide {
+  width: 100%;
+}
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: var(--r-m);
+  color: var(--body);
+  transition: transform 140ms var(--out), background-color 140ms ease;
+}
+.icon-btn:active {
+  transform: scale(.95);
+}
+.icon-btn[aria-pressed=true] {
+  background: #c9dcff;
+  color: #0f2454;
+  box-shadow: inset 0 2px 3px rgba(12, 32, 80, .35), 0 1px 0 var(--lip);
+}
+
+/* a key for the sound */
+.round {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--f-key);
+  box-shadow: var(--e-key);
+  color: var(--strong);
+  transition: transform 140ms var(--out), box-shadow 140ms var(--out), filter 140ms ease;
+}
+.round:active {
+  transform: scale(.95);
+  box-shadow: var(--e-key-down);
+}
+.round .ic {
+  width: 26px;
+  height: 26px;
+}
+
+/* ---- one choice among a few; the script sets --options and --chosen ---- */
+.seg {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: 3px;
+  border-radius: var(--r-m);
+  background: var(--f-well);
+  box-shadow: var(--e-well);
+}
+.seg button {
+  position: relative;
+  z-index: 1;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 10px;
+  border-radius: 9px;
+  text-align: center;
+  font-weight: 600;
+  font-size: var(--t-small);
+  line-height: 1.2;
+  color: var(--dim);
+  transition: color 140ms ease, transform 140ms var(--out);
+}
+.seg button:active {
+  transform: scale(.97);
+}
+.seg [aria-pressed=true],
+.seg [aria-selected=true] {
+  color: var(--strong);
+}
+.thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / var(--options));
+  border-radius: 9px;
+  background: var(--f-key);
+  box-shadow: var(--e-key);
+  transform: translateX(calc(100% * var(--chosen)));
+  transition: transform 220ms var(--out);
+}
+
+/* ---- − value + ---- */
+.stepper {
+  display: inline-grid;
+  grid-template-columns: 44px minmax(52px, auto) 44px;
+  align-items: center;
+  flex: none;
+  border-radius: var(--r-m);
+  background: var(--f-well);
+  box-shadow: var(--e-well);
+}
+.stepper output {
+  text-align: center;
+  font-weight: 700;
+  color: var(--strong);
+}
+.stepper button {
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-m);
+  background: var(--f-key);
+  box-shadow: var(--e-key);
+  color: var(--strong);
+  transition: transform 120ms var(--out), box-shadow 120ms var(--out), filter 140ms ease;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.stepper button:active {
+  transform: scale(.95);
+  box-shadow: var(--e-key-down);
+}
+.stepper button[aria-disabled=true] {
+  color: #6b7da0;
+  box-shadow: none;
+  background: transparent;
+}
+
+/* ---- a line with its control at the right; as a button, the line is a switch ---- */
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 54px;
+  padding-block: 5px;
+}
+.line > span:first-child {
+  flex: 1;
+}
+.line b {
+  display: block;
+  color: var(--strong);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.line small {
+  display: block;
+  font-size: var(--t-mini);
+  color: var(--dim);
+  line-height: 1.4;
+}
+button.line,
+a.line {
+  width: 100%;
+  text-align: left;
+  border-radius: var(--r-s);
+}
+.switch {
+  position: relative;
+  width: 54px;
+  height: 32px;
+  flex: none;
+  border-radius: 16px;
+  background: var(--f-well);
+  box-shadow: var(--e-well), inset 0 0 0 1.5px #7288b3;
+  transition: background-color 160ms ease, box-shadow 160ms ease, filter 140ms ease;
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #c3d0e8, #94a6c8);
+  box-shadow: 0 1px 2px rgba(1, 4, 10, .6), inset 0 1px 0 rgba(255, 255, 255, .53);
+  transition: transform 200ms var(--out);
+}
+[aria-checked=true] .switch {
+  background: var(--blue-key);
+  box-shadow: inset 0 2px 4px rgba(4, 18, 58, .5), 0 1px 0 var(--lip);
+}
+[aria-checked=true] .switch::after {
+  transform: translateX(22px);
+  background: linear-gradient(180deg, #fff, #d9e6ff);
+}
+
+button.line[aria-disabled=true] {
+  cursor: default;
+}
+button.line[aria-disabled=true] b {
+  color: var(--dim);
+}
+button.line[aria-disabled=true] > .ic:last-child {
+  visibility: hidden;
+}
+button.line > .ic:last-child,
+a.line > .ic:last-child {
+  width: 20px;
+  color: #7f93b8;
+  transition: transform 140ms var(--out), color 140ms ease;
+}
+.list > li + li {
+  border-top: 1px solid var(--cut);
+  box-shadow: inset 0 1px 0 var(--lip-soft);
+}
+
+/* ---- a key of the keyboard or the remote ---- */
+kbd {
+  display: inline-block;
+  padding: 8px 11px;
+  border-radius: 7px;
+  background: var(--f-key);
+  box-shadow: var(--e-key);
+  color: var(--strong);
+  font: 650 var(--t-small)/1.2 var(--text);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* ---- things to do in order ---- */
+.steps {
+  display: grid;
+  gap: 10px;
+  counter-reset: step;
+}
+.steps li {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 12px;
+  counter-increment: step;
+}
+.steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--f-tint);
+  color: #a9c8ff;
+  font-size: var(--t-small);
+  font-weight: 700;
+}
+
+/* ---- sheets and menus ---- */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-sheet);
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  background: rgba(3, 6, 12, .66);
+  overscroll-behavior: contain;
+  animation: enter 160ms ease;
+}
+.scrim.menu {
+  display: block;
+  background: none;
+  animation: none;
+}
+.sheet {
+  width: 100%;
+  max-height: min(90dvh, 100dvh - var(--safe-top) - var(--message));
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 10px 18px calc(20px + var(--safe));
+  border-radius: 24px 24px 0 0;
+  background: var(--f-raised);
+  box-shadow: var(--e-float);
+  animation: up 260ms var(--drawer);
+}
+.sheet:focus {
+  outline: none;
+}
+.sheet header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+}
+.sheet header h2 {
+  flex: 1;
+  font-size: var(--t-2);
+}
+.sheet header .icon-btn {
+  margin-right: -8px;
+}
+.scrim.menu .sheet {
+  position: absolute;
+  width: 290px;
+  padding: 8px;
+  border-radius: 16px;
+  animation: pop 150ms var(--out);
+}
+/* It is beside its button. */
+.scrim.menu header,
+.scrim.menu .of {
+  display: none;
+}
+
+.sheet .acts {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* what can be chosen in a menu, and above, on a phone, whose menu it is */
+.sheet .of {
+  display: -webkit-box;
+  margin: -8px 0 8px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 50px;
+  padding: 8px 10px;
+  border-radius: var(--r-s);
+  color: var(--strong);
+  font-weight: 600;
+}
+.menu-item .ic {
+  color: var(--dim);
+}
+.menu-item.danger,
+.menu-item.danger .ic {
+  color: var(--red);
+}
+.menu-item:active {
+  background: rgba(1, 4, 10, .3);
+}
+.menu-item:focus-visible {
+  outline-offset: -2px;
+}
+.scrim.menu .menu-item {
+  min-height: 46px;
+  font-size: var(--t-small);
+}
+.cutline {
+  height: 1px;
+  margin: 6px 0;
+  background: var(--cut);
+  box-shadow: 0 1px 0 var(--lip-soft);
+}
+
+/* A phone on its side: all the options, without having to scroll to Delete. */
+@media (max-height: 559.98px) {
+  .sheet .of {
+    -webkit-line-clamp: 1;
+  }
+  .menu-item {
+    min-height: 44px;
+  }
+  /* There is no room to spare: it goes between the title of the sheet and its button to close. */
+  :root {
+    --message: 0px;
+  }
+  #toast .up {
+    max-width: min(520px, calc(100% - 140px));
+  }
+}
+
+/* ---- messages ---- */
+.toast {
+  position: fixed;
+  z-index: var(--z-toast);
+  left: 50%;
+  bottom: calc(var(--nav-h) + var(--safe) + 14px);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  max-width: min(520px, calc(100% - 24px));
+  min-height: 52px;
+  padding: 4px 6px 4px 18px;
+  border-radius: var(--r-m);
+  background: linear-gradient(180deg, #34476f, #293a5e);
+  box-shadow: var(--e-float);
+  color: var(--strong);
+  font-size: var(--t-small);
+  font-weight: 600;
+  transition: transform 220ms var(--out), opacity 160ms ease;
+}
+@starting-style {
+  .toast {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+}
+.toast.off {
+  opacity: 0;
+  transform: translate(-50%, 12px);
+}
+/* Out of the way of a sheet. By its id, because each page has its own height for the ones below. */
+#toast .up {
+  top: calc(var(--safe-top) + 12px);
+  left: 50%;
+  bottom: auto;
+  animation: enter 160ms ease;
+}
+#toast .up.off {
+  transform: translate(-50%, -12px);
+}
+.toast .message {
+  flex: 1;
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+.toast .btn {
+  color: #b9d2ff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover,
+  .round:hover,
+  .stepper button:not([aria-disabled=true]):hover {
+    filter: brightness(1.14);
+  }
+  .btn.text:hover {
+    filter: none;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .icon-btn:not([aria-pressed=true]):hover {
+    background: rgba(160, 188, 240, .1);
+  }
+  .menu-item:hover {
+    background: rgba(160, 188, 240, .1);
+  }
+  .seg button:not([aria-pressed=true], [aria-selected=true]):hover {
+    color: var(--strong);
+  }
+  .line[role=switch]:hover .switch {
+    filter: brightness(1.3);
+  }
+  button.line:hover > .ic:last-child,
+  a.line:hover > .ic:last-child {
+    transform: translateX(3px);
+    color: var(--blue-hi);
+  }
+}
+
+@media (min-width: 900px) and (min-height: 560px) {
+  :root {
+    --message: 76px; /* one line, or two with less air: as MESSAGE in sheet.js */
+  }
+  h2 {
+    font-size: var(--t-2);
+  }
+  /* In the middle, or a little lower if it needs the room that is left for a message. */
+  .scrim {
+    grid-template-rows: minmax(var(--message), 1fr) auto minmax(24px, 1fr);
+    place-items: center;
+  }
+  .sheet {
+    grid-row: 2;
+    width: 500px;
+    max-height: calc(100dvh - var(--message) - 24px);
+    padding: 14px 24px 24px;
+    border-radius: 22px;
+    animation: pop 200ms var(--out);
+  }
+}
+
+@keyframes enter {
+  from { opacity: 0; }
+}
+@keyframes up {
+  from { transform: translateY(100%); }
+}
+@keyframes pop {
+  from { opacity: 0; transform: scale(.96); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}

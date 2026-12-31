@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#04060d">
+  <title>Reverb: a prompter for talking to a camera</title>
+  <meta name="description" content="Record your script once and hear it in your earbuds while you film, or read it as it moves on the screen. Free, with no account.">
+  <meta property="og:title" content="Reverb: a prompter for talking to a camera">
+  <meta property="og:description" content="Record your script once and hear it in your earbuds while you film, or read it as it moves on the screen. Free, with no account.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/oswald-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/playfair-display-latin-italic-400-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/manrope-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/site.css">
+  <script type="module" src="js/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="water" aria-hidden="true"></canvas>
+
+<header>
+  <a class="brand" href="#top"><img src="img/lockup.svg" alt="Reverb" width="116" height="40"></a>
+  <nav id="menu" aria-label="Page">
+    <a href="#ear">In your ear</a>
+    <a href="#screen">On screen</a>
+    <a href="#data">Your data</a>
+    <a href="#questions">Questions</a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language">
+    <a href="./" hreflang="en" lang="en" aria-label="EN, English" aria-current="page">EN</a>
+    <a href="es/" hreflang="es" lang="es" aria-label="ES, Español">ES</a>
+  </div>
+  <a class="btn glass small go" href="app/" data-app>Open Reverb</a>
+  <button id="menu-key" class="btn glass" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i></i><i></i></button>
+</header>
+
+<main id="main">
+  <section class="hero in" id="top">
+    <div class="say">
+      <p class="eyebrow">Prompter for talking to a camera</p>
+      <h1><span>Say it to the camera</span> <em>without memorizing it.</em></h1>
+      <p class="lead">Record your script once and hear it in your earbuds while you film. Or read it as it moves on the screen.</p>
+      <div class="acts">
+        <a class="btn blue" href="app/" data-app><span>Open Reverb</span><svg class="arrow" viewBox="0 0 24 12" aria-hidden="true"><path d="M1 6h21M17 1l5 5-5 5"/></svg></a>
+        <a class="btn glass" href="#ear">How it works</a>
+      </div>
+      <p class="fine">Free, with no account. In your browser, on a phone or a computer.</p>
+    </div>
+    <div class="scene">
+      <img class="phone" src="img/film-en.webp" width="780" height="1688" fetchpriority="high" alt="Filming: the text moves on the screen, with buttons to pause and to go back or forward 10 seconds.">
+      <div class="echo pane" id="echo">
+        <ol id="tape" hidden>
+          <li>You read it once, alone.</li>
+          <li>No camera and nobody watching.</li>
+          <li>Then you put your earbuds in and film.</li>
+          <li>Your own voice gives you each line,</li>
+          <li>and you say it back, looking at the lens.</li>
+        </ol>
+        <div class="voice ear">
+          <p class="who"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.5a5.5 5.5 0 1 1 10.4 2.6c-1 1.9-2.6 2.5-2.9 4.7-.3 2.3-1.5 3.7-3.3 3.7-1.7 0-2.9-1.2-3.1-2.7M10 9.7a2.4 2.4 0 1 1 3.6 2.1"/></svg><span>In your earbuds</span></p>
+          <p class="line">You read it once, alone.</p>
+          <div class="wave" aria-hidden="true"></div>
+        </div>
+        <div class="voice cam" aria-hidden="true">
+          <p class="who"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h9.5a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H4a1.5 1.5 0 0 1-1.5-1.5V9A1.5 1.5 0 0 1 4 7.5zM15.5 11l5-2.8v7.6l-5-2.8"/></svg><span>To the camera, a moment later</span></p>
+          <p class="line">You read it once, alone.</p>
+          <div class="wave" aria-hidden="true"></div>
+        </div>
+        <button id="hold" class="round" type="button" data-play="Play" data-pause="Pause" aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="p1" d="M5 3v10M11 3v10"/><path class="p2" d="M5 3l8 5-8 5z"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <div class="solid">
+    <section class="in" id="ear">
+      <div class="split" data-reveal>
+        <div>
+          <p class="eyebrow">In your ear</p>
+          <h2>Your own voice gives you each line.</h2>
+        </div>
+        <p>You hear a line and say it right after, with your eyes on the lens. It works because you already know how it sounds: you said it first.</p>
+      </div>
+      <div class="walk">
+        <ol class="steps">
+          <li data-step="record">
+            <p class="n">1</p>
+            <h3>Read it once, alone</h3>
+            <p>Take your earbuds out and read the script aloud, the way you want to say it. If you stumble, start over.</p>
+            <img class="phone" src="img/record-en.webp" width="780" height="1688" alt="Recording in Reverb: the script on the screen, and the buttons Start over and Stop." loading="lazy">
+          </li>
+          <li data-step="listen">
+            <p class="n">2</p>
+            <h3>Check how it sounds</h3>
+            <p>Put your earbuds in and listen. If you need more time to repeat each line, make it slower.</p>
+            <img class="phone" src="img/listen-en.webp" width="780" height="1688" alt="The page of a script: your recording as a wave, the listening speed and the button Start." loading="lazy">
+          </li>
+          <li data-step="film">
+            <p class="n">3</p>
+            <h3>Film</h3>
+            <p>Start your camera, press Start and say each line after you hear it. The button on your earbuds pauses it.</p>
+            <p class="tip">Film with another device. A phone can pause the sound while its own camera records.</p>
+            <img class="phone" src="img/film-en.webp" width="780" height="1688" alt="Filming: the text moves on the screen, with buttons to pause and to go back or forward 10 seconds." loading="lazy">
+          </li>
+        </ol>
+        <div class="show" aria-hidden="true">
+          <svg class="rings" viewBox="0 0 96 96"><path d="M23.648 9.942A40.5 40.5 0 1 1 23.648 86.058A7.5 7.5 0 0 1 28.778 71.962A25.5 25.5 0 1 0 28.778 24.038A7.5 7.5 0 0 0 33.909 38.133A10.5 10.5 0 1 1 33.909 57.867"/></svg>
+          <div class="phone device">
+            <img data-file="record" class="now" src="img/record-en.webp" width="780" height="1688" alt="" loading="lazy">
+            <img data-file="listen" src="img/listen-en.webp" width="780" height="1688" alt="" loading="lazy">
+            <img data-file="film" src="img/film-en.webp" width="780" height="1688" alt="" loading="lazy">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="prompt" id="screen">
+      <div class="in">
+        <div class="split" data-reveal>
+          <div>
+            <p class="eyebrow">On screen</p>
+            <h2>Or read it, at your pace.</h2>
+          </div>
+          <p>The classic teleprompter, with nothing to record first. This one works: change it and see.</p>
+        </div>
+        <div class="pane desk" data-reveal>
+          <div class="stage" id="stage">
+            <div class="copy" id="text">
+              <p>This is the text of your video, and it moves at the pace you choose.</p>
+              <p>Keep your eyes near the blue arrow. The line you are saying is always there.</p>
+              <p>If you talk fast, raise the speed. If the camera is far away, make the text bigger.</p>
+              <p>A narrow column keeps your eyes still, so nobody notices that you are reading.</p>
+              <p>And when you get to the end, you start again.</p>
+            </div>
+            <i class="marker"></i>
+          </div>
+          <div class="controls">
+            <button id="play" class="btn blue" type="button" data-play="Play" data-pause="Pause">Play</button>
+            <label for="speed"><span>Speed</span><input id="speed" type="range" min="10" max="90" value="34"></label>
+            <label for="size"><span>Text size</span><input id="size" type="range" min="22" max="72" value="46"></label>
+            <label for="width"><span>Column width</span><input id="width" type="range" min="45" max="100" value="78"></label>
+            <button id="mirror" class="btn glass" type="button" aria-pressed="false">Mirror</button>
+          </div>
+        </div>
+        <p class="fine">Mirror turns the text around, for the glass of a teleprompter.</p>
+      </div>
+    </section>
+
+    <section class="in" id="day">
+      <div data-reveal>
+        <p class="eyebrow">On the day</p>
+        <h2>Made for filming alone.</h2>
+      </div>
+      <ul class="cards">
+        <li data-reveal>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7.5" y="2.5" width="9" height="19" rx="4.5"/><circle cx="12" cy="8" r="2"/><path d="M12 14v3"/></svg>
+          <h3>From where you stand</h3>
+          <p>Bluetooth remotes, clickers and pedals that act as a keyboard. Reverb learns their buttons.</p>
+        </li>
+        <li data-reveal>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5a13 13 0 0 1 4-2.6M21 9.5a13 13 0 0 0-9.5-3.4M6.5 13.3a8 8 0 0 1 4.2-2.2M17.5 13.3l-1.2-.9M12 18.5h.01M4 3l16 18"/></svg>
+          <h3>Without a signal</h3>
+          <p>After the first visit it works without internet. You can install it like any other app.</p>
+        </li>
+        <li data-reveal>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="14" rx="2.5"/><rect x="12" y="7" width="6.5" height="5" rx="1"/><path d="M8 21h8"/></svg>
+          <h3>Beside your webcam</h3>
+          <p>On a computer, the text fits in a small window that you put next to the camera.</p>
+        </li>
+        <li data-reveal>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 6.5v11M12 3v18M16 7.5v9M20 10.5v3"/></svg>
+          <h3>With an audio you have</h3>
+          <p>Open an MP3, M4A or WAV that you already recorded, and film with it.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="data" id="data">
+      <svg class="rings" viewBox="0 0 96 96" aria-hidden="true"><path d="M23.648 9.942A40.5 40.5 0 1 1 23.648 86.058A7.5 7.5 0 0 1 28.778 71.962A25.5 25.5 0 1 0 28.778 24.038A7.5 7.5 0 0 0 33.909 38.133A10.5 10.5 0 1 1 33.909 57.867"/></svg>
+      <div class="in" data-reveal>
+        <p class="eyebrow">Your data</p>
+        <h2 class="big"><span>Your voice stays</span> <em>on your device.</em></h2>
+        <div class="two">
+          <p>There is no account, and your scripts and recordings aren't sent anywhere. They are kept in the browser where you made them.</p>
+          <p>That also means nobody can get them back for you. Save a backup now and then: it is a single file, and it takes everything to another device.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="in ask" id="questions">
+      <div data-reveal>
+        <p class="eyebrow">Questions</p>
+        <h2>Before you start.</h2>
+      </div>
+      <div data-reveal>
+        <details open>
+          <summary>Does it record the video?</summary>
+          <p>No. You film with your camera, as always. Reverb only gives you the words.</p>
+        </details>
+        <details>
+          <summary>Is the voice artificial?</summary>
+          <p>No. The voice you hear is yours, just as you recorded it.</p>
+        </details>
+        <details>
+          <summary>Which devices does it work on?</summary>
+          <p>It has been tried in Chrome, on a computer and on an Android phone. It hasn't been tried yet on iPhone, or in Safari, Firefox and Edge.</p>
+        </details>
+        <details>
+          <summary>What does it cost?</summary>
+          <p>Nothing. It is open source: you can read the code and put up your own copy.</p>
+        </details>
+      </div>
+    </section>
+  </div>
+
+  <section class="last in" id="open">
+    <p class="eyebrow">Start small</p>
+    <h2 class="big"><span>One idea, two recordings.</span> <em>The second is the video.</em></h2>
+    <a class="btn blue" href="app/" data-app><span>Open Reverb</span><svg class="arrow" viewBox="0 0 24 12" aria-hidden="true"><path d="M1 6h21M17 1l5 5-5 5"/></svg></a>
+  </section>
+</main>
+
+<footer>
+  <div class="in">
+    <img src="img/lockup.svg" alt="Reverb" width="98" height="34">
+    <p class="maker"><img src="img/luma-mark.svg" alt="" width="21" height="20">A product by Luma Solutions</p>
+    <a href="https://github.com/esteban-soluciones/reverb">Code and instructions on GitHub</a>
+    <p>Oswald, Manrope and Playfair Display, under the SIL Open Font License.</p>
+  </div>
+</footer>
+<a class="btn blue dock" id="dock" href="app/" data-app>Open Reverb</a>
+</body>
+</html>

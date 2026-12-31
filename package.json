@@ -1,0 +1,24 @@
+{
+  "name": "reverb",
+  "description": "A free prompter for people who talk to a camera: hear your own recording in your earbuds, or read text that moves on the screen.",
+  "license": "MIT",
+  "repository": "https://github.com/esteban-soluciones/reverb",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "site": "node tools/serve.mjs site",
+    "precache": "node tools/precache.mjs",
+    "icons": "node tools/icons.mjs",
+    "pages": "node tools/pages.mjs",
+    "test": "node --test \"tests/unit/**/*.test.js\"",
+    "test:browser": "node --test --test-concurrency=1 \"tests/browser/**/*.test.js\""
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "puppeteer-core": "^26.3.0"
+  }
+}
