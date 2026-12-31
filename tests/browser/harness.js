@@ -21,6 +21,10 @@ const NOT_AS_USUAL = [
   '--disable-renderer-backgrounding',
 ];
 
+/** A mouse, also on a machine that has none: without it the app offers no floating window. */
+const MOUSE =
+  '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4';
+
 /** Addresses that never leave the browser. Anything else must be the app's own. */
 const INTERNAL = new Set(['about:', 'blob:', 'data:', 'chrome:', 'chrome-extension:', 'chrome-untrusted:', 'devtools:']);
 
@@ -89,6 +93,7 @@ export async function startApp(
     ignoreDefaultArgs: NOT_AS_USUAL,
     args: [
       '--screen-info={1920x1080}',
+      MOUSE,
       // Nothing but the test server can be reached, whatever a page asks for.
       '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
       ...(asksForMic ? [FAKE_DEVICE] : FAKE_MIC), // no test can open the microphone of the computer
